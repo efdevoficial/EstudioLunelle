@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() { return request.auth != null && request.auth.uid == 's0ryVuzmDGc18zGjeN8eL98xj0s2'; }
+
+    match /produtos/{id} {
+      allow read: if true;
+      allow write: if admin();
+    }
+    match /pedidos/{id} {
+      allow create: if request.resource.data.status == 'aguardando_confirmacao'
+        && (request.resource.data.clienteUid == null
+            || (request.auth != null && request.resource.data.clienteUid == request.auth.uid));
+      allow read: if admin() || (request.auth != null && resource.data.clienteUid == request.auth.uid);
+      allow update, delete: if admin();
+    }
+    match /usuarios/{uid} {
+      allow read, write: if request.auth != null && (request.auth.uid == uid || admin());
+    }
+  }
+}
